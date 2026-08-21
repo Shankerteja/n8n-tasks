@@ -2,24 +2,12 @@
   "nodes": [
     {
       "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        -352,
-        -128
-      ],
-      "id": "68d92bbc-15c2-4860-8110-19f859b53aaf",
-      "name": "When chat message received",
-      "webhookId": "1698f7ce-894d-465a-a10f-9c63080e2099"
-    },
-    {
-      "parameters": {
+        "promptType": "define",
+        "text": "{{$json.body.text}}",
         "messages": {
           "messageValues": [
             {
-              "message": "=You are a professional podcast script writer,\n\nwrite a conversational and engaging podcast on the topic : {{ $json.chatInput }}\n\nkeep it around 2 mintes when spoken.\n\nuse friendly and informative tone, avoid headings "
+              "message": "=You are a professional podcast script writer,\n\nwrite a conversational and engaging podcast on the topic : {{$json.body.text}}\n\nkeep it around 2 mintes when spoken.\n\nuse friendly and informative tone, avoid headings "
             }
           ]
         },
@@ -28,7 +16,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -48,
+        -160,
         -128
       ],
       "id": "ebd0eb51-93b6-439f-981a-e80ce6b1413a",
@@ -36,14 +24,14 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-2.5-flash",
+        "modelName": "models/gemini-3.6-flash",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.1,
       "position": [
-        -64,
-        48
+        -96,
+        96
       ],
       "id": "05709674-ecfe-464f-b377-c3f1f7666c5d",
       "name": "Google Gemini Chat Model",
@@ -89,7 +77,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        304,
+        192,
         -128
       ],
       "id": "442a54a1-215a-4fe4-a317-d357bd457ecd",
@@ -103,25 +91,44 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        512,
+        416,
         -128
       ],
       "id": "98ee2b9c-2f97-4aaa-9214-be45351a7ff5",
       "name": "Podcast Downloader"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "7e195931-66c0-47b0-8130-408c5449c035",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -384,
+        -128
+      ],
+      "id": "fd8ba469-1b00-4579-b01b-190e72e5fd55",
+      "name": "Webhook",
+      "webhookId": "7e195931-66c0-47b0-8130-408c5449c035"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        -128
+      ],
+      "id": "d005116f-7b2d-47ee-a7ec-7fc5980c1de5",
+      "name": "Respond to Webhook"
     }
   ],
   "connections": {
-    "When chat message received": {
-      "main": [
-        [
-          {
-            "node": "Basic LLM Chain",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Basic LLM Chain": {
       "main": [
         [
@@ -149,6 +156,28 @@
         [
           {
             "node": "Podcast Downloader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Podcast Downloader": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
             "type": "main",
             "index": 0
           }
